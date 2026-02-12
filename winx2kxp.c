@@ -152,6 +152,36 @@ static void OpenIniInNotepad(void)
     LaunchCmdLine(cmd);
 }
 
+static void LaunchMsc(const char *mscName)
+{
+    char sysdir[MAX_PATH];
+    char mscPath[MAX_PATH * 2];
+    char mmcPath[MAX_PATH * 2];
+    char cmd[MAX_PATH * 4];
+
+    sysdir[0] = 0;
+    if (GetSystemDirectoryA(sysdir, sizeof(sysdir)) == 0)
+        return;
+
+    // Build full path to mmc.exe
+    lstrcpyn(mmcPath, sysdir, sizeof(mmcPath));
+    lstrcat(mmcPath, "\\mmc.exe");
+
+    // Build full path to target .msc
+    lstrcpyn(mscPath, sysdir, sizeof(mscPath));
+    lstrcat(mscPath, "\\");
+    lstrcat(mscPath, mscName);
+
+    // Final command: "C:\...\mmc.exe" "C:\...\devmgmt.msc"
+    lstrcpyn(cmd, "\"", sizeof(cmd));
+    lstrcat(cmd, mmcPath);
+    lstrcat(cmd, "\" \"");
+    lstrcat(cmd, mscPath);
+    lstrcat(cmd, "\"");
+
+    LaunchCmdLine(cmd);
+}
+
 // ---------------- Show Desktop (minimize all) ----------------
 
 typedef struct _MINCTX {
@@ -464,11 +494,11 @@ static void LaunchBuiltIn(UINT id)
     case IDM_CPANEL:   LaunchCmdLine("control.exe"); break;
 
     // Admin Tools
-    case IDM_DEVMGMT:  LaunchCmdLine("mmc.exe devmgmt.msc"); break;
-    case IDM_DISKMGMT: LaunchCmdLine("mmc.exe diskmgmt.msc"); break;
-    case IDM_COMPMGMT: LaunchCmdLine("mmc.exe compmgmt.msc"); break;
-    case IDM_EVENTVWR: LaunchCmdLine("mmc.exe eventvwr.msc"); break;
-    case IDM_SERVICES: LaunchCmdLine("mmc.exe services.msc"); break;
+    case IDM_DEVMGMT:  LaunchMsc("devmgmt.msc");  break;
+    case IDM_DISKMGMT: LaunchMsc("diskmgmt.msc"); break;
+    case IDM_COMPMGMT: LaunchMsc("compmgmt.msc"); break;
+    case IDM_EVENTVWR: LaunchMsc("eventvwr.msc"); break;
+    case IDM_SERVICES: LaunchMsc("services.msc"); break;
 
     // Utilities
     case IDM_TASKMGR:  LaunchCmdLine("taskmgr.exe"); break;
